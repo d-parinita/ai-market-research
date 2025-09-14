@@ -1,0 +1,99 @@
+Project: Financial Document Q&A Platform
+1. User Flow
+
+User logs in to your platform.
+
+Uploads a financial document (PDF, Word, Excel, etc.) — e.g., an annual report, balance sheet, earnings call transcript, research paper, or regulatory filing (10-K/10-Q).
+
+System ingests the document.
+
+User can now ask:
+
+“What are the revenue numbers for 2023?”
+
+“Summarize Apple’s risk factors in this report.”
+
+“Compare expenses to last year.”
+
+2. Backend Flow (RAG Pipeline)
+🔹 Step 1: Document Ingestion
+
+User uploads doc → Backend receives it.
+
+Extract text:
+
+PDFs: pdf-parse, PyPDF2, or unstructured.io.
+
+Excel: xlsx parsers.
+
+Word: docx library.
+
+Clean text (remove tables/headers/footers if needed).
+
+🔹 Step 2: Chunking & Embedding
+
+Split text into chunks (e.g., 500–1000 tokens).
+
+Generate embeddings for each chunk using:
+
+OpenAI text-embedding-3-small/large,
+
+HuggingFace models (all-MiniLM-L6-v2).
+
+Store {chunk, embedding, metadata} in Vector DB (Pinecone, Weaviate, Chroma, Milvus).
+
+🔹 Step 3: Query Handling
+
+User asks a question.
+
+Convert query → embedding.
+
+Perform semantic search in Vector DB to retrieve top-k relevant chunks.
+
+🔹 Step 4: RAG Answer Generation
+
+Pass retrieved chunks + user query to an LLM (OpenAI GPT, Anthropic Claude, Llama).
+
+LLM summarizes, extracts numbers, or answers directly from docs.
+
+Add source citations (link to original doc + page number).
+
+3. Response Back to User
+
+System answers in natural language:
+
+User: “What’s the revenue in 2023?”
+
+System: “The revenue in 2023 was $95.2B, up 12% from 2022. (Source: Annual Report, Page 14)”
+
+🔹 Example End-to-End Flow
+
+User uploads → Tesla 2023 10-K PDF.
+
+System parses → stores chunks in Vector DB.
+
+User asks → “Summarize Tesla’s risk factors.”
+
+Backend retrieves relevant chunks → LLM summarizes:
+
+“Tesla highlights risks in supply chain, regulatory compliance, and reliance on EV subsidies.”
+
+🔹 Tech Stack
+
+Frontend: React/Next.js (upload + chat UI).
+
+Backend: Node.js/Express (handles uploads, queries).
+
+Text Extraction: pdf-parse, unstructured.io, docx.
+
+Embeddings: OpenAI / HuggingFace.
+
+Vector DB: Pinecone, Weaviate, or Chroma.
+
+LLM: OpenAI GPT / Claude / Llama 3.
+
+RAG Orchestration: LangChain / LlamaIndex.
+
+✅ This way, your Vector DB won’t be empty — it will grow as users upload financial docs.
+✅ Works for any company, any financial report, not limited to APIs.
+✅ Scales to become a personal financial analyst for docs.
